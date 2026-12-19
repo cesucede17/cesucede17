@@ -4,110 +4,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Montaje del mini PC</title>
-<meta name="claude:search" content="Guía paso a paso para instalar Ubuntu Server 24.04 en un mini PC GMKtec M6 Ultra conectado por WiFi y dejarlo listo para programar con Claude Code desde el móvil. Lista de comprobación por fases con casillas, barra de progreso y botones para copiar cada comando. Parecida a un manual de instalación o checklist de servidor casero.">
+<meta name="claude:search" content="Guía interactiva en 3D para montar un mini PC GMKtec M6 Ultra con Ubuntu Server por WiFi y dejarlo listo para programar con Claude Code desde el móvil. Una escena 3D animada muestra cada fase (pendrive, BIOS, instalación, SSH, script, cuentas, repos, móvil) junto a una checklist con casillas, progreso y botones de copiar. Incluye la hoja de ruta del desarrollo posterior. Parecida a un manual de montaje animado o un configurador 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0b1433;--band:#111c45;--card:#16235a;--ink:#eef1ff;--mute:#aab3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--line:#26346f}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:68px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,6vw,52px);font-weight:800}
-h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}
-h3{font-size:18px;font-weight:500;margin:18px 0 6px}
+h1{font-size:clamp(26px,3.4vw,40px);font-weight:800}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800}
+h3{font-size:17px;font-weight:500;margin:16px 0 6px}
 p{margin:8px 0;max-width:70ch}
 a{color:var(--teal)}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1000px;margin:0 auto}
-.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
-.sub{color:var(--mute);font-size:17px}
-.meter{margin-top:22px}
-.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.stage{position:sticky;top:0;height:100vh;background:radial-gradient(ellipse at 50% 35%,#1b2a6b 0%,#0b1433 70%);display:flex;flex-direction:column}
+.list{overflow:visible}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{height:52vh;z-index:6;border-bottom:1px solid var(--line)}html{scroll-padding-top:calc(52vh + 66px)}}
+.top{padding:14px max(3vw,16px) 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.top .sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+#view{position:relative;flex:1;min-height:0}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+.cap{position:absolute;left:max(3vw,16px);right:max(3vw,16px);bottom:64px;pointer-events:none}
+.cap b{display:inline-block;background:var(--yel);color:#0b1433;font:800 14px "Red Hat Display";border-radius:6px;padding:3px 8px}
+.cap span{display:block;margin-top:6px;font-size:15px;max-width:52ch;text-shadow:0 1px 3px #000}
+.ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:10px max(3vw,16px);background:linear-gradient(transparent,#0b1433cc)}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;font:600 15px "Red Hat Text";cursor:pointer}
+.ctrl button.on{background:var(--teal);color:#06203a;border-color:var(--teal)}
+.ctrl .grow{flex:1}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--yel));transition:width .3s}
-.count{display:flex;justify-content:space-between;margin-top:8px;color:var(--mute);font-size:14px}
-.count b{color:var(--ink);font-size:20px;font-family:"Red Hat Display"}
-.warn{margin-top:18px;background:var(--red);color:#fff;border-radius:10px;padding:12px 14px;font-weight:600}
-nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;padding:10px max(5vw,16px);overflow-x:auto}
-nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
+.meter{width:min(260px,100%)}
+.count{display:flex;justify-content:space-between;margin-top:4px;color:var(--mute);font-size:13px}
+.count b{color:var(--ink)}
+.fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;padding:10px 16px;overflow-x:auto}
+@media(max-width:900px){nav.scroll{top:52vh}}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border-radius:20px;padding:8px 12px;font-size:14px;min-height:40px;display:flex;align-items:center}
 nav a.done{background:var(--teal);color:#06203a;font-weight:600}
-section.band:nth-of-type(even){background:var(--band)}
+nav a.cur{outline:2px solid var(--yel)}
+section{padding:24px max(3vw,16px) 28px;border-bottom:1px solid var(--line)}
+section.active{background:var(--band)}
 .where{display:inline-block;margin-top:6px;font-size:14px;color:var(--yel)}
-ul.chk{list-style:none;padding:0;margin:12px 0}
-ul.chk li{margin:8px 0}
+.tag{display:inline-block;margin-left:8px;font:600 12px "Red Hat Text";background:var(--blue);border-radius:6px;padding:2px 8px;vertical-align:middle}
+ul.chk{list-style:none;padding:0;margin:10px 0}
 ul.chk label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:44px;padding:6px 0}
 ul.chk input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--teal)}
 ul.chk input:checked+span{color:var(--mute);text-decoration:line-through}
 .code{position:relative;margin:10px 0 14px}
-pre{overflow-x:auto;background:#050b22;border:1px solid var(--line);border-radius:10px;padding:14px 14px;margin:0;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace;color:#d9e2ff}
+pre{overflow-x:auto;background:#050b22;border:1px solid var(--line);border-radius:10px;padding:14px;padding-right:96px;margin:0;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace;color:#d9e2ff}
 .code button{position:absolute;top:6px;right:6px;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:600 13px "Red Hat Text";min-height:36px;cursor:pointer}
 .code button.ok{background:var(--teal);color:#06203a}
 code{font-family:"Red Hat Mono",monospace;background:#050b22;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:600}
 .note{border-left:4px solid var(--yel);padding:8px 12px;background:var(--card);border-radius:0 8px 8px 0;margin:12px 0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border-radius:12px;padding:16px}
-footer{background:var(--blue)}
+.warn{background:var(--red);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:10px 0}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="app">
 
-<header class="band">
-  <div class="wrap hero">
+<div class="stage" aria-label="Escena 3D del montaje">
+  <div class="top">
     <div>
       <h1>Montaje del mini PC</h1>
-      <p class="sub">GMKtec M6 Ultra · Ubuntu Server 24.04 · por WiFi · unos 60 minutos. Al terminar lo manejas desde el móvil con Claude Code.</p>
-      <div class="meter" aria-live="polite">
-        <div class="bar"><i id="fill"></i></div>
-        <div class="count"><span><b id="done">0</b> de <span id="total">0</span> pasos</span><span id="phase">Empieza por la fase 0</span></div>
-      </div>
-      <div class="warn">Se borra Windows. Como el equipo es nuevo, no se pierde nada.</div>
+      <p class="sub">GMKtec M6 Ultra · Ubuntu Server 24.04 · por WiFi · ~60 min</p>
     </div>
-    <svg viewBox="0 0 420 300" role="img" aria-label="Mini PC conectado por WiFi al router y al móvil">
-      <defs>
-        <linearGradient id="top" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4785"/><stop offset="1" stop-color="#232d5e"/></linearGradient>
-        <linearGradient id="front" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d2652"/><stop offset="1" stop-color="#131a3d"/></linearGradient>
-      </defs>
-      <ellipse cx="180" cy="262" rx="150" ry="18" fill="#050b22" opacity=".7"/>
-      <path d="M50 170 L120 130 L320 130 L250 170 Z" fill="url(#top)"/>
-      <path d="M50 170 L250 170 L250 250 L50 250 Z" fill="url(#front)"/>
-      <path d="M250 170 L320 130 L320 210 L250 250 Z" fill="#0e1433"/>
-      <path d="M50 170 L250 170" stroke="#5a69b8" stroke-width="2"/>
-      <text x="150" y="157" fill="#cfd6ff" font-family="Red Hat Display" font-weight="800" font-size="20" text-anchor="middle" transform="skewX(-28) translate(80 0)">GMKtec</text>
-      <circle cx="80" cy="210" r="9" fill="#4fc1c6"/>
-      <rect x="100" y="205" width="18" height="10" rx="2" fill="#3b4fd8"/>
-      <rect x="126" y="205" width="22" height="10" rx="2" fill="#3b4fd8"/>
-      <rect x="156" y="205" width="22" height="10" rx="2" fill="#3b4fd8"/>
-      <text x="150" y="240" fill="#aab3dc" font-family="Red Hat Text" font-size="13" text-anchor="middle">Ubuntu Server · minipc</text>
-      <g fill="none" stroke="#f7e463" stroke-width="5" stroke-linecap="round">
-        <path d="M232 92 a34 34 0 0 1 48 0"/><path d="M220 78 a52 52 0 0 1 72 0"/><path d="M208 64 a70 70 0 0 1 96 0"/>
-      </g>
-      <circle cx="256" cy="106" r="6" fill="#f7e463"/>
-      <rect x="340" y="60" width="62" height="118" rx="12" fill="#e8452c"/>
-      <rect x="347" y="72" width="48" height="88" rx="5" fill="#0b1433"/>
-      <text x="371" y="112" fill="#eef1ff" font-family="Red Hat Display" font-weight="800" font-size="13" text-anchor="middle">Claude</text>
-      <text x="371" y="128" fill="#4fc1c6" font-family="Red Hat Text" font-size="10" text-anchor="middle">Code</text>
-      <text x="371" y="196" fill="#aab3dc" font-family="Red Hat Text" font-size="12" text-anchor="middle">tu móvil</text>
-    </svg>
+    <div class="meter" aria-live="polite">
+      <div class="bar"><i id="fill"></i></div>
+      <div class="count"><span><b id="done">0</b> de <span id="total">0</span> pasos</span><span id="next"></span></div>
+    </div>
   </div>
-</header>
+  <div id="view">
+    <div class="fallback" id="fb">La vista 3D no se puede mostrar en este navegador. La checklist funciona igual.</div>
+    <div class="cap" aria-live="polite"><b id="capT">Fase 0</b><span id="capS">Reúne el material</span></div>
+    <div class="ctrl">
+      <button type="button" id="prev" aria-label="Fase anterior">◀</button>
+      <button type="button" id="play">▶ Recorrido</button>
+      <button type="button" id="nextB" aria-label="Fase siguiente">▶</button>
+      <span class="grow"></span>
+      <button type="button" id="reset" aria-label="Recentrar la cámara">⟲</button>
+    </div>
+  </div>
+</div>
 
+<div class="list">
 <nav class="scroll" id="nav" aria-label="Fases">
-  <a href="#f0" data-f="f0">0 Material</a><a href="#f1" data-f="f1">1 Pendrive</a><a href="#f2" data-f="f2">2 BIOS</a><a href="#f3" data-f="f3">3 Ubuntu</a><a href="#f4" data-f="f4">4 SSH</a><a href="#f5" data-f="f5">5 Script</a><a href="#f6" data-f="f6">6 Cuentas</a><a href="#f7" data-f="f7">7 Repos</a><a href="#f8" data-f="f8">8 Móvil</a><a href="#wifi">Sin WiFi</a><a href="#ayuda">Problemas</a>
+  <a href="#f0" data-f="0">0 Material</a><a href="#f1" data-f="1">1 Pendrive</a><a href="#f2" data-f="2">2 BIOS</a><a href="#f3" data-f="3">3 Ubuntu</a><a href="#f4" data-f="4">4 SSH</a><a href="#f5" data-f="5">5 Script</a><a href="#f6" data-f="6">6 Cuentas</a><a href="#f7" data-f="7">7 Repos</a><a href="#f8" data-f="8">8 Móvil</a><a href="#f9" data-f="9">9 Estructura</a><a href="#f10" data-f="10">10 Bot</a><a href="#f11" data-f="11">11 IA local</a><a href="#wifi">Sin WiFi</a><a href="#ayuda">Problemas</a>
 </nav>
 
-<main>
-<section class="band" id="f0"><div class="wrap">
+<div class="warn" style="margin:12px 16px 0">Se borra Windows. Como el equipo es nuevo, no se pierde nada.</div>
+
+<section id="f0" data-p="0">
   <h2>Fase 0 · Reúne el material</h2>
   <ul class="chk">
     <li><label><input type="checkbox" id="f0a"><span>Mini PC con su fuente de alimentación.</span></label></li>
@@ -116,88 +114,83 @@ footer{background:var(--blue)}
     <li><label><input type="checkbox" id="f0d"><span><b>Pantalla con HDMI y teclado USB</b>, solo para las fases 2 y 3.</span></label></li>
     <li><label><input type="checkbox" id="f0e"><span>Por si acaso: un móvil Android con su cable USB (ver <a href="#wifi">Sin WiFi</a>).</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f1"><div class="wrap">
+<section id="f1" data-p="1">
   <h2>Fase 1 · Crea el pendrive</h2>
   <span class="where">En tu PC con Windows · 15 min</span>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f1a"><span>Descarga <b>Ubuntu Server 24.04 LTS</b> (archivo .iso, unos 3 GB) desde <a href="https://ubuntu.com/download/server">ubuntu.com/download/server</a>.</span></label></li>
+    <li><label><input type="checkbox" id="f1a"><span>Descarga <b>Ubuntu Server 24.04 LTS</b> (.iso, unos 3 GB) desde <a href="https://ubuntu.com/download/server">ubuntu.com/download/server</a>.</span></label></li>
     <li><label><input type="checkbox" id="f1b"><span>Descarga <b>Rufus</b> desde <a href="https://rufus.ie">rufus.ie</a> (vale la versión portable).</span></label></li>
-    <li><label><input type="checkbox" id="f1c"><span>En Rufus: tu pendrive → SELECCIONAR el .iso → partición <b>GPT</b>, destino <b>UEFI</b> → EMPEZAR → "Escribir en modo Imagen ISO".</span></label></li>
+    <li><label><input type="checkbox" id="f1c"><span>En Rufus: tu pendrive → SELECCIONAR el .iso → <b>GPT</b> + <b>UEFI</b> → EMPEZAR → "Escribir en modo Imagen ISO".</span></label></li>
     <li><label><input type="checkbox" id="f1d"><span>Cuando ponga "PREPARADO", sácalo.</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f2"><div class="wrap">
+<section id="f2" data-p="2">
   <h2>Fase 2 · BIOS: que se encienda solo tras un apagón</h2>
   <span class="where">En el mini PC, con pantalla y teclado · 5 min</span>
   <ul class="chk">
     <li><label><input type="checkbox" id="f2a"><span>Conecta la pantalla, el teclado y el pendrive.</span></label></li>
     <li><label><input type="checkbox" id="f2b"><span>Enciende pulsando <b>Supr (Del)</b> varias veces. Si no entra, prueba con Esc o F2.</span></label></li>
-    <li><label><input type="checkbox" id="f2c"><span>Busca <b>"Restore on AC Power Loss"</b>, "State After G3" o "Power On After Power Failure" (en Advanced o Chipset) y ponla en <b>Power On</b> o <b>S0</b>. Si no la encuentras, sigue adelante y mándame una foto de los menús.</span></label></li>
-    <li><label><input type="checkbox" id="f2d"><span>No cambies nada más. Pulsa <b>F10</b> para guardar y salir.</span></label></li>
-    <li><label><input type="checkbox" id="f2e"><span>Al reiniciar, pulsa <b>F7</b> y elige el pendrive ("UEFI: …"). Si no funciona, en la BIOS pon el pendrive el primero en Boot.</span></label></li>
+    <li><label><input type="checkbox" id="f2c"><span>Busca <b>"Restore on AC Power Loss"</b>, "State After G3" o "Power On After Power Failure" (en Advanced o Chipset) y ponla en <b>Power On</b> o <b>S0</b>. Si no la encuentras, mándame una foto de los menús.</span></label></li>
+    <li><label><input type="checkbox" id="f2d"><span>No cambies nada más. <b>F10</b> para guardar y salir.</span></label></li>
+    <li><label><input type="checkbox" id="f2e"><span>Al reiniciar, pulsa <b>F7</b> y elige el pendrive ("UEFI: …").</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f3"><div class="wrap">
+<section id="f3" data-p="3">
   <h2>Fase 3 · Instala Ubuntu Server</h2>
-  <span class="where">En el mini PC · 15 min · elige "Try or Install Ubuntu Server"</span>
+  <span class="where">En el mini PC · 15 min · "Try or Install Ubuntu Server"</span>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Pantalla</th><th>Qué elegir</th></tr></thead>
     <tbody>
       <tr><td>Language</td><td>English (los errores se buscan mejor) o Español</td></tr>
       <tr><td>Keyboard</td><td>Spanish / Spanish</td></tr>
       <tr><td>Type of install</td><td>Ubuntu Server (no la "minimized")</td></tr>
-      <tr><td>Network</td><td>Selecciona la interfaz que empieza por <code>wl</code> (es el WiFi) → <b>Edit Wi-Fi</b> → tu red y tu contraseña → Save. Espera a que salga una IP (p. ej. 192.168.1.45) y <b>apúntala</b>. Si no aparece ninguna <code>wl…</code>, mira <a href="#wifi">Sin WiFi</a>.</td></tr>
+      <tr><td>Network</td><td>La interfaz <code>wl…</code> (WiFi) → <b>Edit Wi-Fi</b> → tu red y contraseña → Save. Espera a que salga una IP y <b>apúntala</b>. Si no aparece, mira <a href="#wifi">Sin WiFi</a>.</td></tr>
       <tr><td>Proxy / Mirror</td><td>Lo que sale. Done</td></tr>
-      <tr><td>Storage</td><td>Use an entire disk → el NVMe de 512 GB → con LVM → Done → Continue</td></tr>
-      <tr><td>Profile</td><td>Server name <code>minipc</code> · Username <code>cesar</code> · Contraseña segura (apúntala)</td></tr>
+      <tr><td>Storage</td><td>Use an entire disk → NVMe 512 GB → con LVM → Continue</td></tr>
+      <tr><td>Profile</td><td>Server name <code>minipc</code> · Username <code>cesar</code> · contraseña segura</td></tr>
       <tr><td>Ubuntu Pro</td><td>Skip for now</td></tr>
       <tr><td>SSH</td><td>✓ Install OpenSSH server</td></tr>
       <tr><td>Featured snaps</td><td>Ninguno</td></tr>
     </tbody>
   </table></div>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f3a"><span>Instalación terminada → Reboot Now → saca el pendrive y pulsa Enter.</span></label></li>
-    <li><label><input type="checkbox" id="f3b"><span>Entra con tu usuario y comprueba la IP (la que no es 127.0.0.1):</span></label></li>
+    <li><label><input type="checkbox" id="f3a"><span>Reboot Now → saca el pendrive y pulsa Enter.</span></label></li>
+    <li><label><input type="checkbox" id="f3b"><span>Entra con tu usuario y mira la IP (la que no es 127.0.0.1):</span></label></li>
   </ul>
   <div class="code"><pre>ip -4 addr show | grep inet</pre></div>
   <ul class="chk">
     <li><label><input type="checkbox" id="f3c"><span>IP apuntada. Ya puedes desconectar la pantalla y el teclado.</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f4"><div class="wrap">
-  <h2>Fase 4 · Conéctate desde el PC por SSH</h2>
-  <span class="where">En tu PC · PowerShell · cambia la IP por la tuya</span>
+<section id="f4" data-p="4">
+  <h2>Fase 4 · Conéctate por SSH desde el PC</h2>
+  <span class="where">PowerShell en tu PC · cambia la IP por la tuya</span>
   <div class="code"><pre>ssh cesar@192.168.1.45</pre></div>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f4a"><span>A "Are you sure…?" responde <code>yes</code>. Escribe tu contraseña (no se ve al escribir; es normal).</span></label></li>
+    <li><label><input type="checkbox" id="f4a"><span>A "Are you sure…?" responde <code>yes</code> y escribe tu contraseña (no se ve al escribir; es normal).</span></label></li>
     <li><label><input type="checkbox" id="f4b"><span>Estás dentro cuando la línea empieza por <code>cesar@minipc:~$</code>.</span></label></li>
   </ul>
-  <p class="note">Después de la fase 5 también podrás conectarte con <code>ssh cesar@minipc.local</code>.</p>
-</div></section>
+</section>
 
-<section class="band" id="f5"><div class="wrap">
-  <h2>Fase 5 · Ejecuta el script de instalación</h2>
-  <span class="where">Por SSH · unos 10 min · te pedirá tu contraseña</span>
+<section id="f5" data-p="5">
+  <h2>Fase 5 · Script de instalación</h2>
+  <span class="where">Por SSH · ~10 min · pedirá tu contraseña</span>
   <div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cesucede17/cesucede17/claude/elegant-noether-8104mp/inversion/scripts/setup-minipc.sh -o setup-minipc.sh
 bash setup-minipc.sh</pre></div>
-  <div class="two">
-    <div class="card"><h3>Qué hace</h3><p>Actualiza el sistema, pone la hora de Madrid y las actualizaciones de seguridad automáticas, usa todo el disco, desactiva el ahorro de energía del WiFi y activa el cortafuegos (solo SSH abierto). Instala gh, uv, pre-commit, task, gitleaks y Claude Code.</p></div>
-    <div class="card"><h3>Cómo saber que ha ido bien</h3><p>Termina con "Listo" y una ✔ en cada paso. Se puede repetir sin problema. Es su primera ejecución en un Ubuntu real: si algo falla, cópiame el mensaje.</p></div>
-  </div>
+  <p>Actualiza el sistema, pone la hora de Madrid y las actualizaciones automáticas, usa todo el disco, desactiva el ahorro de energía del WiFi y activa el cortafuegos. Instala gh, uv, pre-commit, task, gitleaks y Claude Code. Es su primera ejecución en un Ubuntu real: si algo falla, cópiame el mensaje.</p>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f5a"><span>El script terminó con "Listo".</span></label></li>
+    <li><label><input type="checkbox" id="f5a"><span>Terminó con "Listo" y una ✔ en cada paso.</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f6"><div class="wrap">
+<section id="f6" data-p="6">
   <h2>Fase 6 · Conecta GitHub y Claude</h2>
-  <span class="where">Por SSH + el móvil para confirmar los códigos</span>
-  <h3>GitHub</h3>
+  <span class="where">Por SSH + el móvil para los códigos</span>
   <div class="code"><pre>source ~/.bashrc
 gh auth login</pre></div>
   <ul class="chk">
@@ -210,33 +203,32 @@ git config --global init.defaultBranch main</pre></div>
   <ul class="chk">
     <li><label><input type="checkbox" id="f6b"><span>Git configurado con tu nombre y email.</span></label></li>
   </ul>
-  <h3>Claude</h3>
   <div class="code"><pre>claude</pre></div>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f6c"><span>Elige <b>"Claude account with subscription"</b>, abre el enlace en el móvil, copia el código y pégalo en la terminal. Al ver el chat, escribe <code>/exit</code>.</span></label></li>
+    <li><label><input type="checkbox" id="f6c"><span><b>"Claude account with subscription"</b> → abre el enlace en el móvil → pega el código → <code>/exit</code>.</span></label></li>
   </ul>
   <div class="code"><pre>claude --version &amp;&amp; gh auth status &amp;&amp; uv --version &amp;&amp; task --version</pre></div>
   <ul class="chk">
     <li><label><input type="checkbox" id="f6d"><span>Los cuatro comandos responden sin error.</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f7"><div class="wrap">
+<section id="f7" data-p="7">
   <h2>Fase 7 · Repos y pipeline personal</h2>
   <span class="where">Por SSH · 15 min</span>
   <div class="code"><pre>cd ~/proyectos
 git clone -b claude/elegant-noether-8104mp https://github.com/cesucede17/platform-engineering-playbook
 git clone https://github.com/cesucede17/finanzas-personales
 claude</pre></div>
-  <p>Dentro de Claude Code, pega:</p>
+  <p>Dentro de Claude Code:</p>
   <div class="code"><pre>Read platform-engineering-playbook/general-pipeline/INSTALL_PROMPT.md and follow it</pre></div>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f7a"><span>Carpeta de proyectos: <code>/home/cesar/proyectos</code> · sin servidor compartido · todas las protecciones · <b>acepta los dos hooks</b>.</span></label></li>
+    <li><label><input type="checkbox" id="f7a"><span>Proyectos en <code>/home/cesar/proyectos</code> · sin servidor compartido · todas las protecciones · <b>acepta los dos hooks</b>.</span></label></li>
     <li><label><input type="checkbox" id="f7b"><span>Comprobación final con todo en OK → <code>/exit</code>.</span></label></li>
   </ul>
-</div></section>
+</section>
 
-<section class="band" id="f8"><div class="wrap">
+<section id="f8" data-p="8">
   <h2>Fase 8 · Trabaja desde el móvil</h2>
   <span class="where">Por SSH, una vez · después, desde la app de Claude</span>
   <div class="code"><pre>tmux new -s claude
@@ -245,25 +237,46 @@ claude remote-control</pre></div>
   <ul class="chk">
     <li><label><input type="checkbox" id="f8a"><span>Sal de tmux sin cerrarlo: <b>Ctrl+B</b>, suelta, y <b>D</b>.</span></label></li>
     <li><label><input type="checkbox" id="f8b"><span>En la app de Claude (Claude Code) aparece la sesión del mini PC.</span></label></li>
-    <li><label><input type="checkbox" id="f8c"><span>Escribe <b>"listo"</b> en la sesión en la nube donde se hizo esta guía, para montar la estructura del proyecto.</span></label></li>
+    <li><label><input type="checkbox" id="f8c"><span>Escribe <b>"listo"</b> en la sesión en la nube donde se hizo esta guía.</span></label></li>
   </ul>
-  <p class="note">Para volver a la sesión desde SSH: <code>tmux attach -t claude</code>. Si el mini PC se reinicia, repite esta fase; más adelante quedará como servicio automático. Consejo: reserva en el router una IP fija para el mini PC ("reserva DHCP").</p>
-</div></section>
+  <p class="note">Volver a la sesión: <code>tmux attach -t claude</code>. Si el mini PC se reinicia, repite esta fase hasta que quede como servicio. Reserva en el router una IP fija para el mini PC.</p>
+</section>
 
-<section class="band" id="wifi"><div class="wrap">
+<section id="f9" data-p="9">
+  <h2>Fase 9 · Estructura del proyecto <span class="tag">siguiente</span></h2>
+  <span class="where">Desde el móvil, con Claude Code en el mini PC</span>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f9a"><span>Entrevista del playbook aprobada: Python, bot de Telegram + panel Streamlit, SQLite, módulos gastos / inversión / IA / panel.</span></label></li>
+    <li><label><input type="checkbox" id="f9b"><span>Diseño aprobado: ADR 0001 y diagrama C4.</span></label></li>
+    <li><label><input type="checkbox" id="f9c"><span>Estructura creada y verificada: tests, ruff, pre-commit con gitleaks, Taskfile y CI de GitHub en verde.</span></label></li>
+    <li><label><input type="checkbox" id="f9d"><span>Código actual (gastos e inversión) migrado al repo privado y borrado del repo público del perfil.</span></label></li>
+  </ul>
+</section>
+
+<section id="f10" data-p="10">
+  <h2>Fase 10 · Bot en marcha 24/7 <span class="tag">después</span></h2>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f10a"><span>Bot creado en @BotFather; el token va en <code>.env</code>, que nunca se sube a git.</span></label></li>
+    <li><label><input type="checkbox" id="f10b"><span>Servicio systemd del bot activo: arranca solo y se reinicia si falla.</span></label></li>
+    <li><label><input type="checkbox" id="f10c"><span>Copia de seguridad diaria de la base de datos enviada a tu Telegram.</span></label></li>
+    <li><label><input type="checkbox" id="f10d"><span>Panel Streamlit visible en casa: <code>http://minipc.local:8501</code>.</span></label></li>
+  </ul>
+</section>
+
+<section id="f11" data-p="11">
+  <h2>Fase 11 · IA: tickets y prueba de modelos <span class="tag">después</span></h2>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f11a"><span>Lectura de tickets con Claude y confirmación con botones.</span></label></li>
+    <li><label><input type="checkbox" id="f11b"><span>Experimento local: Ollama o llama.cpp (Vulkan) + OCR como primer peldaño gratuito.</span></label></li>
+    <li><label><input type="checkbox" id="f11c"><span>20–30 tickets reales comparados (local, Haiku, Sonnet) con <code>/evaluacion</code> → modelos definitivos en <code>modelos.yaml</code>.</span></label></li>
+  </ul>
+</section>
+
+<section id="wifi">
   <h2>Si el WiFi no aparece al instalar</h2>
-  <div class="two">
-    <div class="card">
-      <h3>A · Internet del móvil por USB (lo más fácil)</h3>
-      <p>Conecta un Android por USB → Ajustes → Compartir conexión → <b>Compartir conexión por USB</b>. En Network aparece <code>usb0</code> o <code>enx…</code> con IP: instala con ella. Después configura el WiFi con la opción B (pasos 2–4).</p>
-    </div>
-    <div class="card">
-      <h3>B · Instalar sin red y configurar el WiFi después</h3>
-      <p>1. En Network elige "Continue without network".<br>2. Mira el nombre del WiFi con <code>ip link</code> (empieza por <code>wl</code>).<br>3. Crea el archivo de configuración y aplícalo:</p>
-    </div>
-  </div>
+  <div class="card"><h3>A · Internet del móvil por USB (lo más fácil)</h3><p>Conecta un Android por USB → Ajustes → Compartir conexión → <b>Compartir conexión por USB</b>. En Network aparece <code>usb0</code> o <code>enx…</code> con IP: instala con ella y después configura el WiFi con la opción B.</p></div>
+  <div class="card"><h3>B · Instalar sin red y configurar el WiFi después</h3><p>Elige "Continue without network". Ya instalado, mira el nombre del WiFi con <code>ip link</code> (empieza por <code>wl</code>) y crea este archivo (Ctrl+O y Enter para guardar, Ctrl+X para salir):</p></div>
   <div class="code"><pre>sudo nano /etc/netplan/60-wifi.yaml</pre></div>
-  <p>Contenido (cambia <code>wlp2s0</code>, la red y la contraseña; los espacios importan). Guarda con Ctrl+O y Enter, sal con Ctrl+X:</p>
   <div class="code"><pre>network:
   version: 2
   wifis:
@@ -275,73 +288,130 @@ claude remote-control</pre></div>
   <div class="code"><pre>sudo chmod 600 /etc/netplan/60-wifi.yaml
 sudo netplan apply
 ip -4 addr show | grep inet</pre></div>
-  <p class="note">Si <code>netplan apply</code> da un error con "wpa_supplicant", usa una vez la opción A, ejecuta <code>sudo apt install wpasupplicant</code> y repite. Si nada funciona, mándame una foto de <code>ip link</code> y <code>lspci | grep -i net</code>.</p>
-</div></section>
+  <p class="note">Si sale un error con "wpa_supplicant", usa una vez la opción A, ejecuta <code>sudo apt install wpasupplicant</code> y repite. Si nada funciona, mándame una foto de <code>ip link</code> y <code>lspci | grep -i net</code>.</p>
+</section>
 
-<section class="band" id="ayuda"><div class="wrap">
+<section id="ayuda">
   <h2>Problemas frecuentes</h2>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Problema</th><th>Solución</th></tr></thead>
     <tbody>
-      <tr><td>El WiFi se corta a ratos</td><td>El script ya desactiva el ahorro de energía del WiFi. Acerca el mini PC al router y usa la red de 5 GHz. Si sigue, avísame.</td></tr>
-      <tr><td>No arranca desde el pendrive</td><td>Rehaz el pendrive con Rufus (GPT + UEFI). En la BIOS, pon el pendrive el primero en Boot.</td></tr>
-      <tr><td>ssh: "Connection refused"</td><td>No se marcó OpenSSH. En el mini PC: <code>sudo apt install openssh-server</code>.</td></tr>
-      <tr><td>minipc.local no responde</td><td>Usa la IP. Si cambia a menudo, reserva una IP fija para el mini PC en el router.</td></tr>
-      <tr><td>claude: command not found</td><td><code>source ~/.bashrc</code>. Si sigue igual, vuelve a ejecutar <code>bash setup-minipc.sh</code>.</td></tr>
-      <tr><td>El login de Claude no acepta el código</td><td>Copia el código completo, sin espacios. Si falla, cancela con Ctrl+C y repite con <code>claude</code>.</td></tr>
+      <tr><td>El WiFi se corta a ratos</td><td>El script ya desactiva el ahorro de energía. Acerca el mini PC al router y usa 5 GHz.</td></tr>
+      <tr><td>No arranca desde el pendrive</td><td>Rehaz el pendrive (GPT + UEFI) y ponlo el primero en Boot.</td></tr>
+      <tr><td>ssh: "Connection refused"</td><td>En el mini PC: <code>sudo apt install openssh-server</code>.</td></tr>
+      <tr><td>minipc.local no responde</td><td>Usa la IP y reserva una fija en el router.</td></tr>
+      <tr><td>claude: command not found</td><td><code>source ~/.bashrc</code> o vuelve a ejecutar el script.</td></tr>
+      <tr><td>El login de Claude no acepta el código</td><td>Cópialo completo, sin espacios. Ctrl+C y repite <code>claude</code>.</td></tr>
     </tbody>
   </table></div>
-  <h3>Opcional: terminal del mini PC desde fuera de casa (Tailscale)</h3>
-  <p>Remote Control ya funciona fuera de casa sin hacer nada más. Tailscale solo hace falta si además quieres una terminal del mini PC desde el móvil, sin abrir puertos en el router:</p>
+  <h3>Opcional: terminal desde fuera de casa (Tailscale)</h3>
   <div class="code"><pre>curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up</pre></div>
-</div></section>
-</main>
+</section>
+</div>
+</div>
 
-<footer class="band"><div class="wrap">
-  <h2>Al terminar</h2>
-  <p>El mini PC queda encendido 24/7 con Claude Code. Siguiente paso: montar la estructura de <code>finanzas-personales</code> con el playbook, y después el bot de Telegram como servicio.</p>
-</div></footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
+  // ------------------------------------------------------------------ fases
+  const PH = [
+    {t:'Fase 0 · Material', s:'Mini PC, pendrive, pantalla y teclado. Nombre y contraseña del WiFi a mano.', cam:[4.2,3.4,5.6], tgt:[0,0.6,0]},
+    {t:'Fase 1 · Pendrive', s:'En tu PC, Rufus graba Ubuntu Server en el pendrive.', cam:[-1.0,2.4,4.2], tgt:[-2.3,0.8,0.3]},
+    {t:'Fase 2 · BIOS', s:'Pendrive al mini PC. En la BIOS: encender tras apagón → Power On.', cam:[0.8,2.4,5.0], tgt:[0.2,1.1,-0.6]},
+    {t:'Fase 3 · Ubuntu', s:'El instalador se conecta al WiFi y copia Ubuntu al SSD.', cam:[1.6,2.6,5.4], tgt:[0.4,1.0,-0.4]},
+    {t:'Fase 4 · SSH', s:'Pantalla fuera. Desde tu PC entras al mini PC por el WiFi.', cam:[-0.4,3.0,5.4], tgt:[-1.3,0.7,0.2]},
+    {t:'Fase 5 · Script', s:'setup-minipc.sh instala todo: gh, uv, task, gitleaks, Claude Code…', cam:[-0.9,2.6,4.6], tgt:[-2.0,0.8,0.3]},
+    {t:'Fase 6 · Cuentas', s:'GitHub y Claude se confirman con un código desde el móvil.', cam:[3.0,2.8,5.2], tgt:[1.0,1.0,0]},
+    {t:'Fase 7 · Repos', s:'Se clonan los repos y se instala el pipeline personal.', cam:[-0.2,3.8,5.8], tgt:[-1.0,1.0,0]},
+    {t:'Fase 8 · Móvil', s:'Remote Control: manejas Claude Code del mini PC desde el móvil.', cam:[3.6,3.8,4.4], tgt:[1.8,0.5,0.8]},
+    {t:'Fase 9 · Estructura', s:'El playbook monta el proyecto: tests, CI, ADR y pre-commit.', cam:[0.4,3.6,5.2], tgt:[0,1.4,0]},
+    {t:'Fase 10 · Bot 24/7', s:'El bot de Telegram corre como servicio y guarda copias.', cam:[3.8,3.2,4.6], tgt:[0.8,1.0,0]},
+    {t:'Fase 11 · IA', s:'Tickets con Claude y prueba de un modelo local como primer peldaño.', cam:[-0.6,3.2,4.6], tgt:[0,1.2,0]}
+  ];
+  const NAMES = ['Material','Pendrive','BIOS','Ubuntu','SSH','Script','Cuentas','Repos','Móvil','Estructura','Bot','IA local'];
   const KEY = 'montaje-minipc-v1';
   const boxes = [...document.querySelectorAll('ul.chk input')];
-  const phases = ['f0','f1','f2','f3','f4','f5','f6','f7','f8'];
-  const names = {f0:'Material',f1:'Pendrive',f2:'BIOS',f3:'Ubuntu',f4:'SSH',f5:'Script',f6:'Cuentas',f7:'Repos',f8:'Móvil'};
+  const phaseOf = b => +b.id.match(/^f(\d+)/)[1];
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
   boxes.forEach(b => { b.checked = !!saved[b.id]; });
 
-  const update = () => {
-    const done = boxes.filter(b => b.checked).length;
-    document.getElementById('done').textContent = done;
-    document.getElementById('total').textContent = boxes.length;
-    document.getElementById('fill').style.width = (done / boxes.length * 100) + '%';
-    let next = null;
-    phases.forEach(f => {
-      const inF = boxes.filter(b => b.id.startsWith(f));
-      const complete = inF.length > 0 && inF.every(b => b.checked);
-      document.querySelector(`nav a[data-f="${f}"]`).classList.toggle('done', complete);
-      if (!complete && next === null) next = f;
+  let cur = 0, follow = true;
+  const $ = id => document.getElementById(id);
+
+  const firstOpen = () => {
+    for (let p = 0; p < PH.length; p++) {
+      const inP = boxes.filter(b => phaseOf(b) === p);
+      if (inP.some(b => !b.checked)) return p;
+    }
+    return PH.length - 1;
+  };
+
+  const updateProgress = () => {
+    const d = boxes.filter(b => b.checked).length;
+    $('done').textContent = d; $('total').textContent = boxes.length;
+    $('fill').style.width = (d / boxes.length * 100) + '%';
+    const n = firstOpen();
+    $('next').textContent = d === boxes.length ? 'Todo hecho ✔' : 'Ahora: ' + NAMES[n];
+    document.querySelectorAll('nav a[data-f]').forEach(a => {
+      const p = +a.dataset.f, inP = boxes.filter(b => phaseOf(b) === p);
+      a.classList.toggle('done', inP.length > 0 && inP.every(b => b.checked));
     });
-    document.getElementById('phase').textContent = next ? `Ahora: fase ${next.slice(1)} · ${names[next]}` : 'Todo hecho ✔';
+  };
+
+  const setPhase = (p, fromScroll) => {
+    cur = Math.max(0, Math.min(PH.length - 1, p));
+    $('capT').textContent = PH[cur].t; $('capS').textContent = PH[cur].s;
+    document.querySelectorAll('nav a[data-f]').forEach(a => a.classList.toggle('cur', +a.dataset.f === cur));
+    document.querySelectorAll('section[data-p]').forEach(s => s.classList.toggle('active', +s.dataset.p === cur));
+    if (!fromScroll) { const s = document.getElementById('f' + cur); if (s) s.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }
+    scene3d && scene3d.go(cur);
   };
 
   document.addEventListener('change', e => {
     if (!e.target.matches('ul.chk input')) return;
     saved[e.target.id] = e.target.checked;
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) { /* sin almacenamiento: sigue funcionando */ }
-    update();
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) { /* sin almacenamiento */ }
+    updateProgress();
+    const p = phaseOf(e.target);
+    if (p !== cur) setPhase(p, true); else scene3d && scene3d.go(cur);
   });
 
+  // al desplazar la lista, la escena sigue a la fase visible
+  const io = new IntersectionObserver(es => {
+    if (!follow) return;
+    es.forEach(en => { if (en.isIntersecting) setPhase(+en.target.dataset.p, true); });
+  }, {rootMargin: matchMedia('(max-width: 900px)').matches ? '-64% 0px -30% 0px' : '-40% 0px -55% 0px'});
+  document.querySelectorAll('section[data-p]').forEach(s => io.observe(s));
+
+  // controles
+  let timer = null;
+  const stopPlay = () => { clearInterval(timer); timer = null; $('play').textContent = '▶ Recorrido'; $('play').classList.remove('on'); follow = true; };
+  $('prev').addEventListener('click', () => { stopPlay(); setPhase(cur - 1); });
+  $('nextB').addEventListener('click', () => { stopPlay(); setPhase(cur + 1); });
+  $('reset').addEventListener('click', () => scene3d && scene3d.go(cur, true));
+  $('play').addEventListener('click', () => {
+    if (timer) { stopPlay(); return; }
+    follow = false; $('play').textContent = '❚❚ Pausa'; $('play').classList.add('on');
+    let p = cur >= PH.length - 1 ? 0 : cur;
+    scene3d && scene3d.go(p); $('capT').textContent = PH[p].t; $('capS').textContent = PH[p].s;
+    timer = setInterval(() => {
+      p++;
+      if (p >= PH.length) { stopPlay(); return; }
+      cur = p; $('capT').textContent = PH[p].t; $('capS').textContent = PH[p].s;
+      document.querySelectorAll('nav a[data-f]').forEach(a => a.classList.toggle('cur', +a.dataset.f === p));
+      scene3d && scene3d.go(p);
+    }, 5200);
+  });
+
+  // copiar comandos
   document.querySelectorAll('.code').forEach(div => {
     const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = 'Copiar';
+    btn.type = 'button'; btn.textContent = 'Copiar';
     btn.addEventListener('click', async () => {
-      const text = div.querySelector('pre').textContent;
-      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado'; btn.classList.add('ok'); }
+      try { await navigator.clipboard.writeText(div.querySelector('pre').textContent); btn.textContent = 'Copiado'; btn.classList.add('ok'); }
       catch (err) { btn.textContent = 'Selecciona y copia'; }
       setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('ok'); }, 1800);
     });
@@ -349,10 +419,278 @@ sudo tailscale up</pre></div>
   });
 
   addEventListener('claude:export', e => e.detail.setRows('ul.chk', boxes.map(b => ({
-    Paso: b.nextElementSibling.textContent, Hecho: b.checked ? 'sí' : 'no'
+    Fase: NAMES[phaseOf(b)], Paso: b.nextElementSibling.textContent, Hecho: b.checked ? 'sí' : 'no'
   }))));
 
-  update();
+  // ------------------------------------------------------------------ escena 3D
+  let scene3d = null;
+  const view = $('view');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const build = () => {
+    const T = window.THREE;
+    const renderer = new T.WebGLRenderer({antialias: true, alpha: true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.outputEncoding = T.sRGBEncoding;
+    view.prepend(renderer.domElement);
+
+    const scene = new T.Scene();
+    scene.fog = new T.Fog(0x0b1433, 12, 24);
+    const cam = new T.PerspectiveCamera(42, 1, 0.1, 100);
+    cam.position.set(...PH[0].cam);
+    const ctl = new T.OrbitControls(cam, renderer.domElement);
+    ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 3; ctl.maxDistance = 12;
+    ctl.maxPolarAngle = Math.PI * 0.47; ctl.target.set(...PH[0].tgt);
+    let userUntil = 0;
+    ctl.addEventListener('start', () => { userUntil = performance.now() + 6000; });
+
+    scene.add(new T.HemisphereLight(0xbfd0ff, 0x0b1433, 0.7));
+    const key = new T.DirectionalLight(0xffffff, 1.1);
+    key.position.set(4, 7, 5); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, {left: -6, right: 6, top: 6, bottom: -6});
+    scene.add(key);
+    const rim = new T.PointLight(0x4fc1c6, 0.8, 12); rim.position.set(-4, 3, -3); scene.add(rim);
+
+    const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({color: c, roughness: 0.55, metalness: 0.2}, o));
+    const box = (w, h, d, mat, x, y, z, parent) => {
+      const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+      (parent || scene).add(m); return m;
+    };
+
+    // mesa
+    const desk = new T.Mesh(new T.CylinderGeometry(5.2, 5.2, 0.16, 64), M(0x1a2558, {roughness: 0.9}));
+    desk.position.y = -0.08; desk.receiveShadow = true; scene.add(desk);
+
+    // pantallas con textura de canvas
+    const screen = (w, h, pw, ph) => {
+      const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+      const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+      const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: tex, toneMapped: false}));
+      return {cv, g: cv.getContext('2d'), tex, mesh};
+    };
+
+    // mini PC
+    const pc = new T.Group(); scene.add(pc);
+    box(1.5, 0.55, 1.5, M(0x232d5e, {metalness: 0.5, roughness: 0.35}), 0, 0.28, 0, pc);
+    box(1.44, 0.04, 1.44, M(0x3a4785, {metalness: 0.6, roughness: 0.3}), 0, 0.57, 0, pc);
+    const led = new T.Mesh(new T.CircleGeometry(0.06, 24), new T.MeshBasicMaterial({color: 0x333a55}));
+    led.position.set(-0.55, 0.3, 0.751); pc.add(led);
+    for (let i = 0; i < 3; i++) box(0.14, 0.06, 0.02, M(0x3b4fd8), -0.2 + i * 0.22, 0.3, 0.75, pc);
+    const lbl = screen(1.2, 0.3, 512, 128);
+    lbl.g.fillStyle = '#cfd6ff'; lbl.g.font = '800 64px "Red Hat Display", sans-serif'; lbl.g.textAlign = 'center'; lbl.g.textBaseline = 'middle';
+    lbl.g.fillText('GMKtec', 256, 64); lbl.tex.needsUpdate = true;
+    lbl.mesh.material.transparent = true; lbl.mesh.rotation.x = -Math.PI / 2; lbl.mesh.position.set(0, 0.595, 0.1); pc.add(lbl.mesh);
+
+    // pendrive
+    const usb = new T.Group(); scene.add(usb);
+    box(0.32, 0.08, 0.12, M(0xe8452c), 0, 0, 0, usb);
+    box(0.12, 0.05, 0.08, M(0xb8c0d8, {metalness: 0.9, roughness: 0.2}), -0.21, 0, 0, usb);
+
+    // monitor y teclado
+    const mon = new T.Group(); scene.add(mon);
+    box(0.12, 1.0, 0.12, M(0x1d2652), 0, 0.5, -1.6, mon);
+    box(0.8, 0.05, 0.5, M(0x1d2652), 0, 0.03, -1.6, mon);
+    box(2.6, 1.55, 0.1, M(0x0e1433), 0, 1.55, -1.7, mon);
+    const ms = screen(2.45, 1.4, 1024, 585); ms.mesh.position.set(0, 1.55, -1.64); mon.add(ms.mesh);
+    const kb = box(1.8, 0.06, 0.55, M(0x2a3470), 0, 0.03, 1.55, mon);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) box(0.11, 0.03, 0.09, M(0x8fa0e8, {roughness: 0.8}), -0.77 + c * 0.14, 0.075, 1.38 + r * 0.115, mon);
+
+    // portátil (tu PC)
+    const lap = new T.Group(); lap.position.set(-2.7, 0, 0.6); lap.rotation.y = 0.55; scene.add(lap);
+    box(1.7, 0.06, 1.15, M(0x2b356f), 0, 0.03, 0, lap);
+    const lid = new T.Group(); lid.position.set(0, 0.06, -0.57); lid.rotation.x = -0.25; lap.add(lid);
+    box(1.7, 1.08, 0.05, M(0x2b356f), 0, 0.54, 0, lid);
+    const ls = screen(1.58, 0.96, 768, 466); ls.mesh.position.set(0, 0.54, 0.03); lid.add(ls.mesh);
+
+    // router + ondas WiFi
+    const rt = new T.Group(); rt.position.set(2.9, 0, -1.4); scene.add(rt);
+    box(1.0, 0.22, 0.6, M(0xe9ecf7, {roughness: 0.4}), 0, 0.11, 0, rt);
+    [-0.35, 0.35].forEach(x => { const a = box(0.05, 0.75, 0.05, M(0x0e1433), x, 0.55, -0.22, rt); a.rotation.z = x > 0 ? -0.2 : 0.2; });
+    for (let i = 0; i < 4; i++) { const l = new T.Mesh(new T.CircleGeometry(0.03, 12), new T.MeshBasicMaterial({color: 0x4fc1c6})); l.position.set(-0.3 + i * 0.12, 0.15, 0.301); rt.add(l); }
+    const waves = [];
+    for (let i = 0; i < 3; i++) {
+      const w = new T.Mesh(new T.TorusGeometry(0.35 + i * 0.28, 0.025, 8, 40, Math.PI * 0.6), new T.MeshBasicMaterial({color: 0xf7e463, transparent: true, opacity: 0}));
+      w.rotation.z = Math.PI * 0.2; w.position.set(0, 0.9, 0); rt.add(w); waves.push(w);
+    }
+
+    // móvil
+    const ph = new T.Group(); ph.position.set(2.5, 0.02, 1.4); ph.rotation.set(-Math.PI / 2 + 0.35, 0, -0.35); scene.add(ph);
+    box(0.62, 1.22, 0.07, M(0xe8452c, {metalness: 0.3}), 0, 0, 0, ph);
+    const ps = screen(0.54, 1.1, 300, 610); ps.mesh.position.set(0, 0, 0.04); ph.add(ps.mesh);
+
+    // nube (GitHub / Claude)
+    const cloud = new T.Group(); cloud.position.set(-0.4, 3.4, -2.6); scene.add(cloud);
+    const cm = M(0xeef1ff, {roughness: 0.9, emissive: 0x223377, emissiveIntensity: 0.25, transparent: true, opacity: 0});
+    [[0, 0, 0.55], [0.6, -0.1, 0.42], [-0.6, -0.1, 0.42], [0.25, 0.3, 0.4]].forEach(([x, y, r]) => { const s = new T.Mesh(new T.SphereGeometry(r, 24, 16), cm); s.position.set(x, y, 0); cloud.add(s); });
+    const cl = screen(1.6, 0.4, 512, 128); cl.mesh.material.transparent = true; cl.mesh.position.set(0, -0.05, 0.6); cloud.add(cl.mesh);
+
+    // paquetes de datos por curvas
+    const curve = (a, b, h) => new T.QuadraticBezierCurve3(new T.Vector3(...a), new T.Vector3((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + h, (a[2] + b[2]) / 2), new T.Vector3(...b));
+    const P = {pc: [0, 0.7, 0], lap: [-2.7, 1.1, 0.4], rt: [2.9, 0.9, -1.4], ph: [2.5, 0.6, 1.4], cloud: [-0.4, 3.2, -2.4]};
+    const routes = {
+      lap_rt: curve(P.lap, P.rt, 1.4), rt_pc: curve(P.rt, P.pc, 0.8), pc_cloud: curve(P.pc, P.cloud, 0.6),
+      ph_cloud: curve(P.ph, P.cloud, 1.0), ph_rt: curve(P.ph, P.rt, 0.6)
+    };
+    const dots = [];
+    for (let i = 0; i < 18; i++) { const d = new T.Mesh(new T.SphereGeometry(0.05, 12, 8), new T.MeshBasicMaterial({color: 0x4fc1c6})); d.visible = false; scene.add(d); dots.push(d); }
+
+    // estado de cada fase: qué se ve y por dónde fluyen datos
+    const ST = p => ({
+      usbIn: p >= 2 && p <= 3, usbShow: p >= 0 && p <= 3,
+      mon: p >= 2 && p <= 3, lapOn: p === 1 || (p >= 4 && p <= 7),
+      on: p >= 2, wifi: p >= 3, cloud: p >= 6,
+      flows: p === 3 ? ['rt_pc'] : p === 4 ? ['lap_rt', 'rt_pc'] : p === 5 ? ['rt_pc', 'pc_cloud'] : p === 6 ? ['ph_cloud', 'pc_cloud'] : p === 7 ? ['pc_cloud'] : p >= 8 ? ['ph_cloud', 'pc_cloud'] : []
+    });
+
+    // ----- contenido de las pantallas
+    const term = (s, lines, bg = '#050b22', fg = '#d9e2ff') => {
+      const {g, cv} = s; g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height);
+      g.font = `${Math.round(cv.height / 15)}px "Red Hat Mono", monospace`; g.textBaseline = 'top';
+      lines.forEach((l, i) => { g.fillStyle = l[1] || fg; g.fillText(l[0], cv.width * 0.04, cv.height * 0.06 + i * cv.height / 12); });
+      s.tex.needsUpdate = true;
+    };
+    const barIn = (s, x, y, w, h, v, col = '#4fc1c6') => {
+      const {g} = s; g.fillStyle = '#26346f'; g.fillRect(x, y, w, h); g.fillStyle = col; g.fillRect(x, y, w * v, h);
+    };
+    const off = s => { s.g.fillStyle = '#05081a'; s.g.fillRect(0, 0, s.cv.width, s.cv.height); s.tex.needsUpdate = true; };
+    const steps9 = ['1/9 sistema', '2/9 hora', '3/9 disco', '4/9 cortafuegos', '5/9 gh', '6/9 uv', '7/9 task', '8/9 gitleaks', '9/9 claude'];
+
+    const drawMon = (p, k) => {
+      if (p === 2) {
+        term(ms, [['Aptio Setup · Advanced', '#ffffff'], [''], ['  AMD CBS'], ['  Power Management'], ['> Restore on AC Power Loss   [Power On]', '#f7e463'], ['  Secure Boot                [Enabled]'], [''], ['F10: Save & Exit', '#4fc1c6']], '#1b3a8a');
+      } else if (p === 3) {
+        const v = Math.min(1, k);
+        term(ms, [['Ubuntu Server 24.04 LTS', '#ffffff'], [''], ['Network  wlp2s0  WiFi  192.168.1.45', '#4fc1c6'], ['Storage  NVMe 512 GB  (LVM)'], ['Profile  minipc · cesar'], ['SSH      OpenSSH server ✓'], [''], [v < 1 ? 'Installing system…' : 'Install complete · Reboot Now', v < 1 ? '#d9e2ff' : '#f7e463']], '#2c001e');
+        barIn(ms, 40, 520, 944, 28, v, '#e95420'); ms.tex.needsUpdate = true;
+      } else off(ms);
+    };
+    const drawLap = (p, k) => {
+      if (p === 1) {
+        const v = Math.min(1, k);
+        term(ls, [['Rufus', '#ffffff'], ['Dispositivo: USB 16 GB'], ['ubuntu-24.04-live-server.iso'], ['GPT · UEFI · Imagen ISO'], [''], [''], [v < 1 ? 'Escribiendo…' : 'PREPARADO', v < 1 ? '#d9e2ff' : '#4fc1c6']], '#f2f2f2', '#222');
+        barIn(ls, 30, 380, 708, 30, v, '#06b025'); ls.tex.needsUpdate = true;
+      } else if (p === 4) {
+        term(ls, [['PS> ssh cesar@192.168.1.45', '#f7e463'], ['Are you sure…? yes'], ['password: ********'], ['Welcome to Ubuntu 24.04 LTS'], [''], ['cesar@minipc:~$ ' + (Math.floor(k * 4) % 2 ? '█' : ''), '#4fc1c6']]);
+      } else if (p === 5) {
+        const n = Math.min(9, Math.floor(k * 10));
+        term(ls, [['$ bash setup-minipc.sh', '#f7e463'], ...steps9.slice(Math.max(0, n - 6), n).map(s => ['  ✔ ' + s, '#4fc1c6']), [n >= 9 ? '==> Listo' : '…', '#ffffff']]);
+      } else if (p === 6) {
+        term(ls, [['$ gh auth login', '#f7e463'], ['! One-time code: 4F2A-91C3', '#ffffff'], ['✔ Logged in to github.com', '#4fc1c6'], ['$ claude', '#f7e463'], ['Paste code here: ••••••', '#d9e2ff'], [k > 0.6 ? '✔ Login successful' : '', '#4fc1c6']]);
+      } else if (p === 7) {
+        term(ls, [['$ git clone …platform-engineering-playbook', '#f7e463'], ['$ git clone …finanzas-personales', '#f7e463'], ['$ claude', '#f7e463'], ['> INSTALL_PROMPT.md'], [k > 0.4 ? 'OK  guardian' : '', '#4fc1c6'], [k > 0.6 ? 'OK  continuidad' : '', '#4fc1c6'], [k > 0.8 ? 'OK  skills y comandos' : '', '#4fc1c6']]);
+      } else off(ls);
+    };
+    const drawPhone = (p, k) => {
+      const {g, cv} = ps;
+      g.fillStyle = '#0b1433'; g.fillRect(0, 0, cv.width, cv.height);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      const big = t => { g.fillStyle = '#eef1ff'; g.font = '800 34px "Red Hat Display", sans-serif'; g.fillText(t, 150, 120); };
+      const small = (t, y, c = '#aab3dc', f = 22) => { g.fillStyle = c; g.font = `${f}px "Red Hat Text", sans-serif`; g.fillText(t, 150, y); };
+      if (p === 6) { big('GitHub'); small('login/device', 170); small('4F2A-91C3', 260, '#f7e463', 34); small(k > 0.5 ? '✔ Autorizado' : 'Introduce el código', 340, k > 0.5 ? '#4fc1c6' : '#aab3dc'); }
+      else if (p >= 8) {
+        big('Claude Code'); small('minipc', 175, '#f7e463');
+        small('finanzas-personales', 210);
+        const items = p === 8 ? ['● conectado', 'remote-control'] : p === 9 ? ['ADR 0001 ✓', 'tests ✓  CI ✓'] : p === 10 ? ['bot activo ✓', 'copia diaria ✓'] : ['ticket leído ✓', 'local → Haiku'];
+        items.forEach((t, i) => small(t, 300 + i * 50, '#4fc1c6', 24));
+        g.fillStyle = '#16235a'; g.fillRect(24, 500, 252, 60); small(['Monta la estructura', 'Arranca el bot', 'Prueba tickets', 'Sigue el plan'][Math.min(3, p - 8)], 530, '#eef1ff', 20);
+      } else { big((new Date()).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})); small('bloqueado', 170); }
+      ps.tex.needsUpdate = true;
+    };
+    const drawCloud = p => {
+      const {g, cv} = cl; g.clearRect(0, 0, cv.width, cv.height);
+      g.fillStyle = '#0b1433'; g.font = '800 56px "Red Hat Display", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(p >= 9 ? 'GitHub · CI ✓' : 'GitHub · Claude', 256, 64); cl.tex.needsUpdate = true;
+    };
+
+    // ----- animación
+    const st = {p: 0, t0: performance.now(), camFrom: cam.position.clone(), tgtFrom: ctl.target.clone(), tween: 1};
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = t => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const usbOut = new T.Vector3(-1.6, 0.35, 1.9), usbPort = new T.Vector3(0.97, 0.3, 0.45);
+    usb.position.copy(usbOut);
+
+    const go = (p, force) => {
+      st.p = p; st.t0 = performance.now();
+      if (force || performance.now() > userUntil) { st.camFrom = cam.position.clone(); st.tgtFrom = ctl.target.clone(); st.tween = 0; }
+    };
+
+    const resize = () => {
+      const w = view.clientWidth, h = view.clientHeight;
+      renderer.setSize(w, h, false); cam.aspect = w / Math.max(h, 1); cam.fov = cam.aspect < 1 ? 56 : 42; cam.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(resize); ro.observe(view); resize();
+
+    let last = 0;
+    const tick = now => {
+      requestAnimationFrame(tick);
+      const p = st.p, S = ST(p), k = Math.min(1.2, (now - st.t0) / 4200);
+
+      if (st.tween < 1) {
+        st.tween = Math.min(1, st.tween + (reduce ? 1 : 0.018));
+        const e = ease(st.tween), C = PH[p].cam, G0 = PH[p].tgt, G = [G0[0], G0[1] - (cam.aspect < 1 ? 0.55 : 0), G0[2]];
+        cam.position.set(lerp(st.camFrom.x, C[0], e), lerp(st.camFrom.y, C[1], e), lerp(st.camFrom.z, C[2], e));
+        ctl.target.set(lerp(st.tgtFrom.x, G[0], e), lerp(st.tgtFrom.y, G[1], e), lerp(st.tgtFrom.z, G[2], e));
+      }
+
+      // pendrive: entra en el puerto (fases 2-3), se va después
+      const ut = S.usbIn ? Math.min(1, k * 2) : (p >= 4 ? 1 : 0);
+      const target = S.usbIn ? usbPort : usbOut;
+      usb.position.lerp(target, reduce ? 1 : 0.06);
+      usb.rotation.y = S.usbIn ? 0 : Math.PI * 0.15;
+      usb.visible = S.usbShow;
+
+      // monitor y teclado aparecen solo en BIOS e instalación
+      const mt = S.mon ? 1 : 0;
+      mon.position.y = lerp(mon.position.y, mt ? 0 : -3.2, reduce ? 1 : 0.07);
+      mon.visible = mon.position.y > -3.1;
+
+      // LED y ondas WiFi
+      led.material.color.setHex(S.on ? (Math.sin(now / 400) > -0.6 ? 0x4fc1c6 : 0x2b8f93) : 0x333a55);
+      waves.forEach((w, i) => { w.material.opacity = S.wifi && !reduce ? 0.25 + 0.6 * Math.max(0, Math.sin(now / 300 - i * 0.9)) : (S.wifi ? 0.7 : 0); });
+
+      // nube
+      cloud.children.forEach(c => { c.material.opacity = lerp(c.material.opacity, S.cloud ? 1 : 0, 0.05); });
+      cloud.position.y = 3.4 + Math.sin(now / 1200) * (reduce ? 0 : 0.06);
+
+      // datos fluyendo
+      const fl = S.flows; let di = 0;
+      fl.forEach((r, ri) => {
+        for (let j = 0; j < 6 && di < dots.length; j++, di++) {
+          const t = ((now / 1800) + j / 6 + ri * 0.1) % 1, d = dots[di];
+          d.visible = true; d.position.copy(routes[r].getPoint(ri % 2 ? 1 - t : t));
+          d.material.color.setHex(r.includes('cloud') ? 0xf7e463 : 0x4fc1c6);
+        }
+      });
+      for (; di < dots.length; di++) dots[di].visible = false;
+
+      // pantallas (máx. ~10 veces por segundo)
+      if (now - last > 100) {
+        last = now; drawMon(p, ut ? k : 0); drawLap(p, k); drawPhone(p, k); if (S.cloud) drawCloud(p);
+      }
+      ctl.update();
+      renderer.render(scene, cam);
+    };
+    requestAnimationFrame(tick);
+    return {go};
+  };
+
+  const start = () => {
+    try {
+      if (!window.THREE || !THREE.OrbitControls) throw new Error('three no cargado');
+      scene3d = build();
+    } catch (e) {
+      $('fb').style.display = 'grid';
+      console.warn('Vista 3D no disponible:', e);
+    }
+    updateProgress();
+    const p0 = firstOpen();
+    setPhase(p0, true);
+  };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
 }
 </script>
 </body>
