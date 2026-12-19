@@ -23,7 +23,8 @@ Objetivo: dejar el mini PC con **Ubuntu Server 24.04**, encendido 24/7, conectad
 ## Fase 0 · Material
 
 - [ ] Mini PC con su fuente de alimentación.
-- [ ] **Cable de red** del mini PC al router.
+- [ ] **Nombre y contraseña de tu WiFi.** Mejor la red de **5 GHz** si el router tiene las dos, y el mini PC cerca del router.
+- [ ] Por si acaso: un **móvil Android y su cable USB** (sección "Si el WiFi no aparece"). Con iPhone también suele funcionar, pero es menos fiable en Linux.
 - [ ] **Pendrive** de 8 GB o más. Se borrará entero.
 - [ ] **Pantalla con HDMI y teclado USB**, solo para las fases 2 y 3.
 - [ ] Tu PC con Windows y el móvil.
@@ -41,7 +42,7 @@ Objetivo: dejar el mini PC con **Ubuntu Server 24.04**, encendido 24/7, conectad
 
 ## Fase 2 · BIOS (ajuste importante)
 
-1. Conecta al mini PC la pantalla, el teclado, el cable de red y el pendrive.
+1. Conecta al mini PC la pantalla, el teclado y el pendrive.
 2. Enciéndelo pulsando **Supr (Del)** varias veces seguidas. Si no entra en la BIOS, prueba con **Esc** o **F2**.
 3. Busca la opción para que **se encienda solo cuando vuelva la luz** tras un apagón. Según la BIOS se llama:
    - "Restore on AC Power Loss",
@@ -63,7 +64,7 @@ Aparece un menú negro: elige **"Try or Install Ubuntu Server"**. Después, pant
 | Language | **English** (recomendado: los mensajes de error se buscan mejor) o Español |
 | Keyboard | Layout **Spanish**, Variant **Spanish** |
 | Type of install | **Ubuntu Server** (no la "minimized") |
-| Network | Debería salir la conexión por cable con una IP (p. ej. `192.168.1.45`). **Apúntala.** Done |
+| Network | Sale una interfaz que empieza por **`wl`** (p. ej. `wlp2s0`): es el WiFi. Selecciónala → **Edit Wi-Fi** → elige tu red (o escribe el nombre) y pon la contraseña → Save. Tras unos segundos debe mostrar una IP (p. ej. `192.168.1.45`). **Apúntala.** Done. *Si no aparece ninguna `wl…` o no consigue IP, mira "Si el WiFi no aparece" al final.* |
 | Proxy | Vacío. Done |
 | Mirror | El que sale. Done |
 | Storage | **Use an entire disk**, el disco NVMe de 512 GB, con **"Set up this disk as an LVM group"** marcado. Done → Continue (confirma que borra el disco) |
@@ -182,6 +183,8 @@ claude remote-control
 
 > Si el mini PC se reinicia (por un corte de luz o una actualización), repite esta fase. Más adelante lo dejamos como servicio que arranca solo.
 
+**Consejo:** en la configuración del router, reserva una IP fija para el mini PC (suele llamarse "reserva DHCP" o "IP estática"). Así siempre tendrá la misma dirección.
+
 **Siguiente paso:** escribe "listo" en la sesión de Claude Code en la nube donde hiciste esta guía. Pediré acceso a la carpeta `finanzas-personales` del mini PC y montaremos la estructura del proyecto con el playbook.
 
 ---
@@ -199,9 +202,49 @@ Abre el enlace que te muestra, inicia sesión e instala la app **Tailscale** en 
 
 | Problema | Solución |
 |---|---|
+| El WiFi se corta de vez en cuando | El script ya desactiva el ahorro de energía del WiFi. Acerca el mini PC al router y usa la red de 5 GHz. Si sigue, avísame |
 | No arranca desde el pendrive | Rehaz el pendrive con Rufus (GPT + UEFI). En la BIOS, en Boot, pon el pendrive el primero |
-| En la instalación no sale IP | Revisa el cable de red. Se puede configurar más tarde; sigue sin red y avísame |
 | `ssh` dice "Connection refused" | En la instalación no se marcó OpenSSH: en el mini PC, `sudo apt install openssh-server` |
 | `minipc.local` no responde | Usa la IP. Si cambia a menudo, reserva una IP fija para el mini PC en el router |
 | `claude: command not found` | `source ~/.bashrc`. Si sigue igual, vuelve a ejecutar `bash setup-minipc.sh` |
 | El login de Claude no acepta el código | Copia el código completo, sin espacios. Si falla, cancela con Ctrl+C y repite con `claude` |
+
+## Si el WiFi no aparece durante la instalación
+
+Puede pasar si el instalador no reconoce la tarjeta WiFi. Hay dos salidas:
+
+**Opción A: internet del móvil por USB (la más fácil).**
+1. Conecta un **Android** al mini PC con el cable USB.
+2. En el móvil: Ajustes → Conexiones → Zona Wi-Fi/Compartir conexión → activa **"Compartir conexión por USB"**.
+3. En la pantalla Network del instalador aparece una interfaz nueva (`usb0` o `enx…`) con IP. Sigue la instalación con ella.
+4. Al terminar, configura el WiFi con la opción B (paso 2 en adelante) y desconecta el móvil.
+
+**Opción B: instalar sin red y configurar el WiFi después.**
+1. En Network elige **"Continue without network"** y termina la instalación.
+2. Ya en el sistema, mira el nombre de la interfaz WiFi: `ip link`. Es la que empieza por `wl`, por ejemplo `wlp2s0`.
+3. Crea el archivo de configuración (cambia `wlp2s0`, `TU_WIFI` y `TU_CONTRASEÑA`):
+   ```bash
+   sudo nano /etc/netplan/60-wifi.yaml
+   ```
+   con este contenido. Respeta los espacios: son importantes.
+   ```yaml
+   network:
+     version: 2
+     wifis:
+       wlp2s0:
+         dhcp4: true
+         access-points:
+           "TU_WIFI":
+             password: "TU_CONTRASEÑA"
+   ```
+   Guarda con Ctrl+O y Enter, y sal con Ctrl+X.
+4. Aplica la configuración:
+   ```bash
+   sudo chmod 600 /etc/netplan/60-wifi.yaml
+   sudo netplan apply
+   ip -4 addr show | grep inet
+   ```
+   Debe aparecer tu IP en la interfaz `wl…`.
+5. Si `netplan apply` da un error con "wpa_supplicant", falta el programa del WiFi y hay que instalarlo con internet: usa la opción A una vez, ejecuta `sudo apt install wpasupplicant` y repite el paso 4.
+
+Si ninguna de las dos funciona, mándame una foto de lo que sale con `ip link` y `lspci | grep -i net`.

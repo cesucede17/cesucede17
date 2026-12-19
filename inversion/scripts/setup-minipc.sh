@@ -30,7 +30,7 @@ sudo apt-get update -y
 sudo DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
   git curl wget unzip jq tmux htop build-essential python3-venv \
-  avahi-daemon ufw unattended-upgrades ca-certificates
+  avahi-daemon ufw unattended-upgrades ca-certificates iw
 ok "paquetes base instalados"
 
 # --------------------------------------------------------------------------
@@ -55,6 +55,28 @@ else
   ok "no hay LVM con el nombre estándar; nada que ampliar"
 fi
 df -h / | tail -1 | awk '{print "    disco raíz: " $2 " en total, " $4 " libres"}'
+
+# --------------------------------------------------------------------------
+# WiFi estable 24/7: el ahorro de energía del WiFi provoca cortes en servidores.
+wifi_if=$(iw dev 2>/dev/null | awk '$1=="Interface"{print $2; exit}')
+if [[ -n "${wifi_if:-}" ]]; then
+  sudo tee /etc/systemd/system/wifi-powersave-off.service >/dev/null <<UNIT
+[Unit]
+Description=Desactivar ahorro de energia del WiFi (${wifi_if})
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/iw dev ${wifi_if} set power_save off
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now wifi-powersave-off.service
+  ok "WiFi ${wifi_if}: ahorro de energía desactivado ($(iw dev "$wifi_if" get power_save))"
+fi
 
 # --------------------------------------------------------------------------
 paso "4/9 Cortafuegos (solo SSH abierto)"
