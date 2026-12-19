@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montaje del mini PC</title>
+<meta name="claude:search" content="Guía paso a paso para instalar Ubuntu Server 24.04 en un mini PC GMKtec M6 Ultra conectado por WiFi y dejarlo listo para programar con Claude Code desde el móvil. Lista de comprobación por fases con casillas, barra de progreso y botones para copiar cada comando. Parecida a un manual de instalación o checklist de servidor casero.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--band:#111c45;--card:#16235a;--ink:#eef1ff;--mute:#aab3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--line:#26346f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+h3{font-size:18px;font-weight:500;margin:18px 0 6px}
+p{margin:8px 0;max-width:70ch}
+a{color:var(--teal)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.sub{color:var(--mute);font-size:17px}
+.meter{margin-top:22px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--yel));transition:width .3s}
+.count{display:flex;justify-content:space-between;margin-top:8px;color:var(--mute);font-size:14px}
+.count b{color:var(--ink);font-size:20px;font-family:"Red Hat Display"}
+.warn{margin-top:18px;background:var(--red);color:#fff;border-radius:10px;padding:12px 14px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;padding:10px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a.done{background:var(--teal);color:#06203a;font-weight:600}
+section.band:nth-of-type(even){background:var(--band)}
+.where{display:inline-block;margin-top:6px;font-size:14px;color:var(--yel)}
+ul.chk{list-style:none;padding:0;margin:12px 0}
+ul.chk li{margin:8px 0}
+ul.chk label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:44px;padding:6px 0}
+ul.chk input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--teal)}
+ul.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+.code{position:relative;margin:10px 0 14px}
+pre{overflow-x:auto;background:#050b22;border:1px solid var(--line);border-radius:10px;padding:14px 14px;margin:0;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace;color:#d9e2ff}
+.code button{position:absolute;top:6px;right:6px;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:600 13px "Red Hat Text";min-height:36px;cursor:pointer}
+.code button.ok{background:var(--teal);color:#06203a}
+code{font-family:"Red Hat Mono",monospace;background:#050b22;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.note{border-left:4px solid var(--yel);padding:8px 12px;background:var(--card);border-radius:0 8px 8px 0;margin:12px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:12px;padding:16px}
+footer{background:var(--blue)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Montaje del mini PC</h1>
+      <p class="sub">GMKtec M6 Ultra · Ubuntu Server 24.04 · por WiFi · unos 60 minutos. Al terminar lo manejas desde el móvil con Claude Code.</p>
+      <div class="meter" aria-live="polite">
+        <div class="bar"><i id="fill"></i></div>
+        <div class="count"><span><b id="done">0</b> de <span id="total">0</span> pasos</span><span id="phase">Empieza por la fase 0</span></div>
+      </div>
+      <div class="warn">Se borra Windows. Como el equipo es nuevo, no se pierde nada.</div>
+    </div>
+    <svg viewBox="0 0 420 300" role="img" aria-label="Mini PC conectado por WiFi al router y al móvil">
+      <defs>
+        <linearGradient id="top" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4785"/><stop offset="1" stop-color="#232d5e"/></linearGradient>
+        <linearGradient id="front" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d2652"/><stop offset="1" stop-color="#131a3d"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="262" rx="150" ry="18" fill="#050b22" opacity=".7"/>
+      <path d="M50 170 L120 130 L320 130 L250 170 Z" fill="url(#top)"/>
+      <path d="M50 170 L250 170 L250 250 L50 250 Z" fill="url(#front)"/>
+      <path d="M250 170 L320 130 L320 210 L250 250 Z" fill="#0e1433"/>
+      <path d="M50 170 L250 170" stroke="#5a69b8" stroke-width="2"/>
+      <text x="150" y="157" fill="#cfd6ff" font-family="Red Hat Display" font-weight="800" font-size="20" text-anchor="middle" transform="skewX(-28) translate(80 0)">GMKtec</text>
+      <circle cx="80" cy="210" r="9" fill="#4fc1c6"/>
+      <rect x="100" y="205" width="18" height="10" rx="2" fill="#3b4fd8"/>
+      <rect x="126" y="205" width="22" height="10" rx="2" fill="#3b4fd8"/>
+      <rect x="156" y="205" width="22" height="10" rx="2" fill="#3b4fd8"/>
+      <text x="150" y="240" fill="#aab3dc" font-family="Red Hat Text" font-size="13" text-anchor="middle">Ubuntu Server · minipc</text>
+      <g fill="none" stroke="#f7e463" stroke-width="5" stroke-linecap="round">
+        <path d="M232 92 a34 34 0 0 1 48 0"/><path d="M220 78 a52 52 0 0 1 72 0"/><path d="M208 64 a70 70 0 0 1 96 0"/>
+      </g>
+      <circle cx="256" cy="106" r="6" fill="#f7e463"/>
+      <rect x="340" y="60" width="62" height="118" rx="12" fill="#e8452c"/>
+      <rect x="347" y="72" width="48" height="88" rx="5" fill="#0b1433"/>
+      <text x="371" y="112" fill="#eef1ff" font-family="Red Hat Display" font-weight="800" font-size="13" text-anchor="middle">Claude</text>
+      <text x="371" y="128" fill="#4fc1c6" font-family="Red Hat Text" font-size="10" text-anchor="middle">Code</text>
+      <text x="371" y="196" fill="#aab3dc" font-family="Red Hat Text" font-size="12" text-anchor="middle">tu móvil</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="scroll" id="nav" aria-label="Fases">
+  <a href="#f0" data-f="f0">0 Material</a><a href="#f1" data-f="f1">1 Pendrive</a><a href="#f2" data-f="f2">2 BIOS</a><a href="#f3" data-f="f3">3 Ubuntu</a><a href="#f4" data-f="f4">4 SSH</a><a href="#f5" data-f="f5">5 Script</a><a href="#f6" data-f="f6">6 Cuentas</a><a href="#f7" data-f="f7">7 Repos</a><a href="#f8" data-f="f8">8 Móvil</a><a href="#wifi">Sin WiFi</a><a href="#ayuda">Problemas</a>
+</nav>
+
+<main>
+<section class="band" id="f0"><div class="wrap">
+  <h2>Fase 0 · Reúne el material</h2>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f0a"><span>Mini PC con su fuente de alimentación.</span></label></li>
+    <li><label><input type="checkbox" id="f0b"><span><b>Nombre y contraseña de tu WiFi.</b> Mejor la red de 5 GHz, y el mini PC cerca del router.</span></label></li>
+    <li><label><input type="checkbox" id="f0c"><span><b>Pendrive</b> de 8 GB o más. Se borrará entero.</span></label></li>
+    <li><label><input type="checkbox" id="f0d"><span><b>Pantalla con HDMI y teclado USB</b>, solo para las fases 2 y 3.</span></label></li>
+    <li><label><input type="checkbox" id="f0e"><span>Por si acaso: un móvil Android con su cable USB (ver <a href="#wifi">Sin WiFi</a>).</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f1"><div class="wrap">
+  <h2>Fase 1 · Crea el pendrive</h2>
+  <span class="where">En tu PC con Windows · 15 min</span>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f1a"><span>Descarga <b>Ubuntu Server 24.04 LTS</b> (archivo .iso, unos 3 GB) desde <a href="https://ubuntu.com/download/server">ubuntu.com/download/server</a>.</span></label></li>
+    <li><label><input type="checkbox" id="f1b"><span>Descarga <b>Rufus</b> desde <a href="https://rufus.ie">rufus.ie</a> (vale la versión portable).</span></label></li>
+    <li><label><input type="checkbox" id="f1c"><span>En Rufus: tu pendrive → SELECCIONAR el .iso → partición <b>GPT</b>, destino <b>UEFI</b> → EMPEZAR → "Escribir en modo Imagen ISO".</span></label></li>
+    <li><label><input type="checkbox" id="f1d"><span>Cuando ponga "PREPARADO", sácalo.</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f2"><div class="wrap">
+  <h2>Fase 2 · BIOS: que se encienda solo tras un apagón</h2>
+  <span class="where">En el mini PC, con pantalla y teclado · 5 min</span>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f2a"><span>Conecta la pantalla, el teclado y el pendrive.</span></label></li>
+    <li><label><input type="checkbox" id="f2b"><span>Enciende pulsando <b>Supr (Del)</b> varias veces. Si no entra, prueba con Esc o F2.</span></label></li>
+    <li><label><input type="checkbox" id="f2c"><span>Busca <b>"Restore on AC Power Loss"</b>, "State After G3" o "Power On After Power Failure" (en Advanced o Chipset) y ponla en <b>Power On</b> o <b>S0</b>. Si no la encuentras, sigue adelante y mándame una foto de los menús.</span></label></li>
+    <li><label><input type="checkbox" id="f2d"><span>No cambies nada más. Pulsa <b>F10</b> para guardar y salir.</span></label></li>
+    <li><label><input type="checkbox" id="f2e"><span>Al reiniciar, pulsa <b>F7</b> y elige el pendrive ("UEFI: …"). Si no funciona, en la BIOS pon el pendrive el primero en Boot.</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f3"><div class="wrap">
+  <h2>Fase 3 · Instala Ubuntu Server</h2>
+  <span class="where">En el mini PC · 15 min · elige "Try or Install Ubuntu Server"</span>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Pantalla</th><th>Qué elegir</th></tr></thead>
+    <tbody>
+      <tr><td>Language</td><td>English (los errores se buscan mejor) o Español</td></tr>
+      <tr><td>Keyboard</td><td>Spanish / Spanish</td></tr>
+      <tr><td>Type of install</td><td>Ubuntu Server (no la "minimized")</td></tr>
+      <tr><td>Network</td><td>Selecciona la interfaz que empieza por <code>wl</code> (es el WiFi) → <b>Edit Wi-Fi</b> → tu red y tu contraseña → Save. Espera a que salga una IP (p. ej. 192.168.1.45) y <b>apúntala</b>. Si no aparece ninguna <code>wl…</code>, mira <a href="#wifi">Sin WiFi</a>.</td></tr>
+      <tr><td>Proxy / Mirror</td><td>Lo que sale. Done</td></tr>
+      <tr><td>Storage</td><td>Use an entire disk → el NVMe de 512 GB → con LVM → Done → Continue</td></tr>
+      <tr><td>Profile</td><td>Server name <code>minipc</code> · Username <code>cesar</code> · Contraseña segura (apúntala)</td></tr>
+      <tr><td>Ubuntu Pro</td><td>Skip for now</td></tr>
+      <tr><td>SSH</td><td>✓ Install OpenSSH server</td></tr>
+      <tr><td>Featured snaps</td><td>Ninguno</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f3a"><span>Instalación terminada → Reboot Now → saca el pendrive y pulsa Enter.</span></label></li>
+    <li><label><input type="checkbox" id="f3b"><span>Entra con tu usuario y comprueba la IP (la que no es 127.0.0.1):</span></label></li>
+  </ul>
+  <div class="code"><pre>ip -4 addr show | grep inet</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f3c"><span>IP apuntada. Ya puedes desconectar la pantalla y el teclado.</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f4"><div class="wrap">
+  <h2>Fase 4 · Conéctate desde el PC por SSH</h2>
+  <span class="where">En tu PC · PowerShell · cambia la IP por la tuya</span>
+  <div class="code"><pre>ssh cesar@192.168.1.45</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f4a"><span>A "Are you sure…?" responde <code>yes</code>. Escribe tu contraseña (no se ve al escribir; es normal).</span></label></li>
+    <li><label><input type="checkbox" id="f4b"><span>Estás dentro cuando la línea empieza por <code>cesar@minipc:~$</code>.</span></label></li>
+  </ul>
+  <p class="note">Después de la fase 5 también podrás conectarte con <code>ssh cesar@minipc.local</code>.</p>
+</div></section>
+
+<section class="band" id="f5"><div class="wrap">
+  <h2>Fase 5 · Ejecuta el script de instalación</h2>
+  <span class="where">Por SSH · unos 10 min · te pedirá tu contraseña</span>
+  <div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cesucede17/cesucede17/claude/elegant-noether-8104mp/inversion/scripts/setup-minipc.sh -o setup-minipc.sh
+bash setup-minipc.sh</pre></div>
+  <div class="two">
+    <div class="card"><h3>Qué hace</h3><p>Actualiza el sistema, pone la hora de Madrid y las actualizaciones de seguridad automáticas, usa todo el disco, desactiva el ahorro de energía del WiFi y activa el cortafuegos (solo SSH abierto). Instala gh, uv, pre-commit, task, gitleaks y Claude Code.</p></div>
+    <div class="card"><h3>Cómo saber que ha ido bien</h3><p>Termina con "Listo" y una ✔ en cada paso. Se puede repetir sin problema. Es su primera ejecución en un Ubuntu real: si algo falla, cópiame el mensaje.</p></div>
+  </div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f5a"><span>El script terminó con "Listo".</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f6"><div class="wrap">
+  <h2>Fase 6 · Conecta GitHub y Claude</h2>
+  <span class="where">Por SSH + el móvil para confirmar los códigos</span>
+  <h3>GitHub</h3>
+  <div class="code"><pre>source ~/.bashrc
+gh auth login</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f6a"><span>GitHub.com → HTTPS → Yes → <b>Login with a web browser</b>. Abre <code>github.com/login/device</code> en el móvil y pon el código.</span></label></li>
+  </ul>
+  <div class="code"><pre>gh auth setup-git
+git config --global user.name "Cesar"
+git config --global user.email "TU-EMAIL-DE-GITHUB"
+git config --global init.defaultBranch main</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f6b"><span>Git configurado con tu nombre y email.</span></label></li>
+  </ul>
+  <h3>Claude</h3>
+  <div class="code"><pre>claude</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f6c"><span>Elige <b>"Claude account with subscription"</b>, abre el enlace en el móvil, copia el código y pégalo en la terminal. Al ver el chat, escribe <code>/exit</code>.</span></label></li>
+  </ul>
+  <div class="code"><pre>claude --version &amp;&amp; gh auth status &amp;&amp; uv --version &amp;&amp; task --version</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f6d"><span>Los cuatro comandos responden sin error.</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f7"><div class="wrap">
+  <h2>Fase 7 · Repos y pipeline personal</h2>
+  <span class="where">Por SSH · 15 min</span>
+  <div class="code"><pre>cd ~/proyectos
+git clone -b claude/elegant-noether-8104mp https://github.com/cesucede17/platform-engineering-playbook
+git clone https://github.com/cesucede17/finanzas-personales
+claude</pre></div>
+  <p>Dentro de Claude Code, pega:</p>
+  <div class="code"><pre>Read platform-engineering-playbook/general-pipeline/INSTALL_PROMPT.md and follow it</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f7a"><span>Carpeta de proyectos: <code>/home/cesar/proyectos</code> · sin servidor compartido · todas las protecciones · <b>acepta los dos hooks</b>.</span></label></li>
+    <li><label><input type="checkbox" id="f7b"><span>Comprobación final con todo en OK → <code>/exit</code>.</span></label></li>
+  </ul>
+</div></section>
+
+<section class="band" id="f8"><div class="wrap">
+  <h2>Fase 8 · Trabaja desde el móvil</h2>
+  <span class="where">Por SSH, una vez · después, desde la app de Claude</span>
+  <div class="code"><pre>tmux new -s claude
+cd ~/proyectos/finanzas-personales
+claude remote-control</pre></div>
+  <ul class="chk">
+    <li><label><input type="checkbox" id="f8a"><span>Sal de tmux sin cerrarlo: <b>Ctrl+B</b>, suelta, y <b>D</b>.</span></label></li>
+    <li><label><input type="checkbox" id="f8b"><span>En la app de Claude (Claude Code) aparece la sesión del mini PC.</span></label></li>
+    <li><label><input type="checkbox" id="f8c"><span>Escribe <b>"listo"</b> en la sesión en la nube donde se hizo esta guía, para montar la estructura del proyecto.</span></label></li>
+  </ul>
+  <p class="note">Para volver a la sesión desde SSH: <code>tmux attach -t claude</code>. Si el mini PC se reinicia, repite esta fase; más adelante quedará como servicio automático. Consejo: reserva en el router una IP fija para el mini PC ("reserva DHCP").</p>
+</div></section>
+
+<section class="band" id="wifi"><div class="wrap">
+  <h2>Si el WiFi no aparece al instalar</h2>
+  <div class="two">
+    <div class="card">
+      <h3>A · Internet del móvil por USB (lo más fácil)</h3>
+      <p>Conecta un Android por USB → Ajustes → Compartir conexión → <b>Compartir conexión por USB</b>. En Network aparece <code>usb0</code> o <code>enx…</code> con IP: instala con ella. Después configura el WiFi con la opción B (pasos 2–4).</p>
+    </div>
+    <div class="card">
+      <h3>B · Instalar sin red y configurar el WiFi después</h3>
+      <p>1. En Network elige "Continue without network".<br>2. Mira el nombre del WiFi con <code>ip link</code> (empieza por <code>wl</code>).<br>3. Crea el archivo de configuración y aplícalo:</p>
+    </div>
+  </div>
+  <div class="code"><pre>sudo nano /etc/netplan/60-wifi.yaml</pre></div>
+  <p>Contenido (cambia <code>wlp2s0</code>, la red y la contraseña; los espacios importan). Guarda con Ctrl+O y Enter, sal con Ctrl+X:</p>
+  <div class="code"><pre>network:
+  version: 2
+  wifis:
+    wlp2s0:
+      dhcp4: true
+      access-points:
+        "TU_WIFI":
+          password: "TU_CONTRASEÑA"</pre></div>
+  <div class="code"><pre>sudo chmod 600 /etc/netplan/60-wifi.yaml
+sudo netplan apply
+ip -4 addr show | grep inet</pre></div>
+  <p class="note">Si <code>netplan apply</code> da un error con "wpa_supplicant", usa una vez la opción A, ejecuta <code>sudo apt install wpasupplicant</code> y repite. Si nada funciona, mándame una foto de <code>ip link</code> y <code>lspci | grep -i net</code>.</p>
+</div></section>
+
+<section class="band" id="ayuda"><div class="wrap">
+  <h2>Problemas frecuentes</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Problema</th><th>Solución</th></tr></thead>
+    <tbody>
+      <tr><td>El WiFi se corta a ratos</td><td>El script ya desactiva el ahorro de energía del WiFi. Acerca el mini PC al router y usa la red de 5 GHz. Si sigue, avísame.</td></tr>
+      <tr><td>No arranca desde el pendrive</td><td>Rehaz el pendrive con Rufus (GPT + UEFI). En la BIOS, pon el pendrive el primero en Boot.</td></tr>
+      <tr><td>ssh: "Connection refused"</td><td>No se marcó OpenSSH. En el mini PC: <code>sudo apt install openssh-server</code>.</td></tr>
+      <tr><td>minipc.local no responde</td><td>Usa la IP. Si cambia a menudo, reserva una IP fija para el mini PC en el router.</td></tr>
+      <tr><td>claude: command not found</td><td><code>source ~/.bashrc</code>. Si sigue igual, vuelve a ejecutar <code>bash setup-minipc.sh</code>.</td></tr>
+      <tr><td>El login de Claude no acepta el código</td><td>Copia el código completo, sin espacios. Si falla, cancela con Ctrl+C y repite con <code>claude</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Opcional: terminal del mini PC desde fuera de casa (Tailscale)</h3>
+  <p>Remote Control ya funciona fuera de casa sin hacer nada más. Tailscale solo hace falta si además quieres una terminal del mini PC desde el móvil, sin abrir puertos en el router:</p>
+  <div class="code"><pre>curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up</pre></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <h2>Al terminar</h2>
+  <p>El mini PC queda encendido 24/7 con Claude Code. Siguiente paso: montar la estructura de <code>finanzas-personales</code> con el playbook, y después el bot de Telegram como servicio.</p>
+</div></footer>
+
+<script>
+{
+  const KEY = 'montaje-minipc-v1';
+  const boxes = [...document.querySelectorAll('ul.chk input')];
+  const phases = ['f0','f1','f2','f3','f4','f5','f6','f7','f8'];
+  const names = {f0:'Material',f1:'Pendrive',f2:'BIOS',f3:'Ubuntu',f4:'SSH',f5:'Script',f6:'Cuentas',f7:'Repos',f8:'Móvil'};
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+  boxes.forEach(b => { b.checked = !!saved[b.id]; });
+
+  const update = () => {
+    const done = boxes.filter(b => b.checked).length;
+    document.getElementById('done').textContent = done;
+    document.getElementById('total').textContent = boxes.length;
+    document.getElementById('fill').style.width = (done / boxes.length * 100) + '%';
+    let next = null;
+    phases.forEach(f => {
+      const inF = boxes.filter(b => b.id.startsWith(f));
+      const complete = inF.length > 0 && inF.every(b => b.checked);
+      document.querySelector(`nav a[data-f="${f}"]`).classList.toggle('done', complete);
+      if (!complete && next === null) next = f;
+    });
+    document.getElementById('phase').textContent = next ? `Ahora: fase ${next.slice(1)} · ${names[next]}` : 'Todo hecho ✔';
+  };
+
+  document.addEventListener('change', e => {
+    if (!e.target.matches('ul.chk input')) return;
+    saved[e.target.id] = e.target.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) { /* sin almacenamiento: sigue funcionando */ }
+    update();
+  });
+
+  document.querySelectorAll('.code').forEach(div => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Copiar';
+    btn.addEventListener('click', async () => {
+      const text = div.querySelector('pre').textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado'; btn.classList.add('ok'); }
+      catch (err) { btn.textContent = 'Selecciona y copia'; }
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('ok'); }, 1800);
+    });
+    div.appendChild(btn);
+  });
+
+  addEventListener('claude:export', e => e.detail.setRows('ul.chk', boxes.map(b => ({
+    Paso: b.nextElementSibling.textContent, Hecho: b.checked ? 'sí' : 'no'
+  }))));
+
+  update();
+}
+</script>
+</body>
+</html>
