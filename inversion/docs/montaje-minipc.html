@@ -78,7 +78,7 @@ th{color:var(--mute);font-weight:600}
   <div class="top">
     <div>
       <h1>Montaje del mini PC</h1>
-      <p class="sub">GMKtec M6 Ultra · Ubuntu Server 24.04 · por WiFi · ~60 min</p>
+      <p class="sub">GMKtec M6 Ultra · Ubuntu Server 26.04 · por WiFi · ~60 min</p>
     </div>
     <div class="meter" aria-live="polite">
       <div class="bar"><i id="fill"></i></div>
@@ -120,7 +120,7 @@ th{color:var(--mute);font-weight:600}
   <h2>Fase 1 · Crea el pendrive</h2>
   <span class="where">En tu PC con Windows · 15 min</span>
   <ul class="chk">
-    <li><label><input type="checkbox" id="f1a"><span>Descarga <b>Ubuntu Server 24.04 LTS</b> (.iso, unos 3 GB) desde <a href="https://ubuntu.com/download/server">ubuntu.com/download/server</a>.</span></label></li>
+    <li><label><input type="checkbox" id="f1a"><span>Descarga <b>Ubuntu Server 26.04 LTS</b> (.iso, unos 3 GB) desde <a href="https://ubuntu.com/download/server">ubuntu.com/download/server</a>.</span></label></li>
     <li><label><input type="checkbox" id="f1b"><span>Descarga <b>Rufus</b> desde <a href="https://rufus.ie">rufus.ie</a> (vale la versión portable).</span></label></li>
     <li><label><input type="checkbox" id="f1c"><span>En Rufus: tu pendrive → SELECCIONAR el .iso → <b>GPT</b> + <b>UEFI</b> → EMPEZAR → "Escribir en modo Imagen ISO".</span></label></li>
     <li><label><input type="checkbox" id="f1d"><span>Cuando ponga "PREPARADO", sácalo.</span></label></li>
@@ -564,17 +564,17 @@ sudo tailscale up</pre></div>
         term(ms, [['Aptio Setup · Advanced', '#ffffff'], [''], ['  AMD CBS'], ['  Power Management'], ['> Restore on AC Power Loss   [Power On]', '#f7e463'], ['  Secure Boot                [Enabled]'], [''], ['F10: Save & Exit', '#4fc1c6']], '#1b3a8a');
       } else if (p === 3) {
         const v = Math.min(1, k);
-        term(ms, [['Ubuntu Server 24.04 LTS', '#ffffff'], [''], ['Network  wlp2s0  WiFi  192.168.1.45', '#4fc1c6'], ['Storage  NVMe 512 GB  (LVM)'], ['Profile  minipc · cesar'], ['SSH      OpenSSH server ✓'], [''], [v < 1 ? 'Installing system…' : 'Install complete · Reboot Now', v < 1 ? '#d9e2ff' : '#f7e463']], '#2c001e');
+        term(ms, [['Ubuntu Server 26.04 LTS', '#ffffff'], [''], ['Network  wlp2s0  WiFi  192.168.1.45', '#4fc1c6'], ['Storage  NVMe 512 GB  (LVM)'], ['Profile  minipc · cesar'], ['SSH      OpenSSH server ✓'], [''], [v < 1 ? 'Installing system…' : 'Install complete · Reboot Now', v < 1 ? '#d9e2ff' : '#f7e463']], '#2c001e');
         barIn(ms, 40, 520, 944, 28, v, '#e95420'); ms.tex.needsUpdate = true;
       } else off(ms);
     };
     const drawLap = (p, k) => {
       if (p === 1) {
         const v = Math.min(1, k);
-        term(ls, [['Rufus', '#ffffff'], ['Dispositivo: USB 16 GB'], ['ubuntu-24.04-live-server.iso'], ['GPT · UEFI · Imagen ISO'], [''], [''], [v < 1 ? 'Escribiendo…' : 'PREPARADO', v < 1 ? '#d9e2ff' : '#4fc1c6']], '#f2f2f2', '#222');
+        term(ls, [['Rufus', '#ffffff'], ['Dispositivo: USB 16 GB'], ['ubuntu-26.04-live-server.iso'], ['GPT · UEFI · Imagen ISO'], [''], [''], [v < 1 ? 'Escribiendo…' : 'PREPARADO', v < 1 ? '#d9e2ff' : '#4fc1c6']], '#f2f2f2', '#222');
         barIn(ls, 30, 380, 708, 30, v, '#06b025'); ls.tex.needsUpdate = true;
       } else if (p === 4) {
-        term(ls, [['PS> ssh cesar@192.168.1.45', '#f7e463'], ['Are you sure…? yes'], ['password: ********'], ['Welcome to Ubuntu 24.04 LTS'], [''], ['cesar@minipc:~$ ' + (Math.floor(k * 4) % 2 ? '█' : ''), '#4fc1c6']]);
+        term(ls, [['PS> ssh cesar@192.168.1.45', '#f7e463'], ['Are you sure…? yes'], ['password: ********'], ['Welcome to Ubuntu 26.04 LTS'], [''], ['cesar@minipc:~$ ' + (Math.floor(k * 4) % 2 ? '█' : ''), '#4fc1c6']]);
       } else if (p === 5) {
         const n = Math.min(9, Math.floor(k * 10));
         term(ls, [['$ bash setup-minipc.sh', '#f7e463'], ...steps9.slice(Math.max(0, n - 6), n).map(s => ['  ✔ ' + s, '#4fc1c6']), [n >= 9 ? '==> Listo' : '…', '#ffffff']]);

@@ -1,6 +1,6 @@
 # Montaje del mini PC (GMKtec M6 Ultra) paso a paso
 
-Objetivo: dejar el mini PC con **Ubuntu Server 24.04**, encendido 24/7, conectado a GitHub y a Claude, y manejable **desde el móvil** con Claude Code (Remote Control).
+Objetivo: dejar el mini PC con **Ubuntu Server 26.04**, encendido 24/7, conectado a GitHub y a Claude, y manejable **desde el móvil** con Claude Code (Remote Control).
 
 **Tiempo total:** ~1 hora. La pantalla y el teclado solo hacen falta en las fases 2 y 3.
 
@@ -31,7 +31,7 @@ Objetivo: dejar el mini PC con **Ubuntu Server 24.04**, encendido 24/7, conectad
 
 ## Fase 1 · Crear el pendrive (en tu PC con Windows)
 
-1. Descarga **Ubuntu Server 24.04 LTS** desde <https://ubuntu.com/download/server> → "Download Ubuntu Server 24.04.x LTS". Es un archivo `.iso` de unos 3 GB.
+1. Descarga **Ubuntu Server 26.04 LTS** desde <https://ubuntu.com/download/server> → "Download Ubuntu Server 26.04.x LTS". Es un archivo `.iso` de unos 3 GB.
 2. Descarga **Rufus** desde <https://rufus.ie> (la versión "portable" vale, no hay que instalarla).
 3. Mete el pendrive y abre Rufus:
    - **Dispositivo:** tu pendrive.

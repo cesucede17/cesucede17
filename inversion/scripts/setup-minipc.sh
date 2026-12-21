@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Prepara el mini PC (Ubuntu Server 24.04) para desarrollar con Claude Code.
+#  Prepara el mini PC (Ubuntu Server 26.04) para desarrollar con Claude Code.
 #
 #  Uso (como tu usuario normal, NO como root):
 #     bash setup-minipc.sh
